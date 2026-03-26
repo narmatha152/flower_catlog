@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FiPlus, FiPhone, FiLogOut } from 'react-icons/fi';
+import { FiPlus, FiPhone, FiLogOut, FiMenu } from 'react-icons/fi';
 
 const Header = () => {
   const navigate = useNavigate();
@@ -16,24 +16,38 @@ const Header = () => {
     <header className="header">
       <div className="header-content">
         <Link to="/" className="header-logo">
-          Flower Catalog
+          FLORAL<span>CATALOG</span>
         </Link>
         <div className="header-actions">
-          {token ? (
+          <div className="phone-number" style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'white', fontWeight: 600, marginRight: '1.5rem', cursor: 'default', opacity: 0.95, transition: 'opacity 0.2s' }}>
+            <FiPhone size={18} /> <span>{phoneNumber}</span>
+          </div>
+          {token && (
             <>
-              <Link to="/add-design" className="add-btn" aria-label="Add Design">
-                <FiPlus />
+              <Link to="/dashboard" className="nav-link" style={{ color: 'white', fontWeight: 600, marginRight: '1rem', fontSize: '0.95rem', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                Dashboard
               </Link>
-              <button onClick={handleLogout} className="add-btn" style={{ background: '#ef4444' }} aria-label="Logout">
-                <FiLogOut />
+              <Link to="/add-design" className="add-btn" aria-label="Add Design" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '38px', height: '38px', borderRadius: '50%', background: 'rgba(255,255,255,0.2)', color: 'white', transition: 'all 0.2s' }}>
+                <FiPlus size={22} />
+              </Link>
+              <button onClick={handleLogout} className="logout-btn" aria-label="Logout" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '38px', height: '38px', borderRadius: '50%', background: 'rgba(255,255,255,0.2)', color: 'white', transition: 'all 0.2s', marginLeft: '0.75rem' }}>
+                <FiLogOut size={20} />
               </button>
             </>
-          ) : null}
-          <div className="phone-number">
-            <FiPhone /> {phoneNumber}
-          </div>
+          )}
         </div>
       </div>
+      <style >{`
+        .header-logo span {
+          font-weight: 300;
+          opacity: 0.9;
+          margin-left: 2px;
+        }
+        .add-btn:hover, .logout-btn:hover {
+          background: rgba(255,255,255,0.3) !important;
+          transform: scale(1.05);
+        }
+      `}</style>
     </header>
   );
 };

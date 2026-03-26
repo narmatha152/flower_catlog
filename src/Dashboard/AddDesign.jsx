@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import { addDesign, updateDesign, deleteImage } from '../servise';
-import { FiUpload, FiX } from 'react-icons/fi';
+import { FiUpload, FiX, FiArrowLeft } from 'react-icons/fi';
 import './dashboard.css';
 
 const AddDesign = () => {
@@ -30,12 +30,8 @@ const AddDesign = () => {
 
   useEffect(() => {
     // Generate previews for new images
-    if (newImages.length > 0) {
-      const newPreviews = newImages.map(file => URL.createObjectURL(file));
-      setAllPreviews([...existingImages, ...newPreviews]);
-    } else {
-      setAllPreviews([...existingImages]);
-    }
+    const newPreviews = newImages.map(file => URL.createObjectURL(file));
+    setAllPreviews([...existingImages, ...newPreviews]);
   }, [newImages, existingImages]);
 
   const handleImageChange = (e) => {
@@ -48,17 +44,26 @@ const AddDesign = () => {
     setNewImages((prev) => [...prev, ...files]);
   };
 
-  const removeImage = async (index, type, url) => {
+  const removeImage = async (e, index, type, url) => {
+    e.stopPropagation();
     if (type === 'existing') {
       try {
         await deleteImage(id, url);
-        setExistingImages(prev => prev.filter((_, i) => i !== index));
+        const updatedExisting = existingImages.filter((_, i) => i !== index);
+        setExistingImages(updatedExisting);
+        if (mainPreviewIndex >= updatedExisting.length + newImages.length && mainPreviewIndex > 0) {
+            setMainPreviewIndex(0);
+        }
       } catch (err) {
         console.error('Delete image error:', err);
         setError('Failed to delete image from server.');
       }
     } else {
-      setNewImages(prev => prev.filter((_, i) => i !== index));
+        const updatedNew = newImages.filter((_, i) => i !== index);
+        setNewImages(updatedNew);
+        if (mainPreviewIndex >= existingImages.length + updatedNew.length && mainPreviewIndex > 0) {
+            setMainPreviewIndex(0);
+        }
     }
   };
 
@@ -87,7 +92,6 @@ const AddDesign = () => {
 
     try {
       if (isEditing) {
-        // Assume update API handles new images correctly 
         formData.append('existingImages', JSON.stringify(existingImages));
         await updateDesign(id, formData);
       } else {
@@ -104,27 +108,31 @@ const AddDesign = () => {
   return (
     <div className="dashboard-container">
       <div className="form-container">
+        <button onClick={() => navigate('/dashboard')} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-secondary)', marginBottom: '1.5rem', fontSize: '0.9rem', fontWeight: 500 }}>
+           <FiArrowLeft /> Back to Dashboard
+        </button>
+        
         <h2 className="dashboard-title" style={{ marginBottom: '2rem' }}>
           {isEditing ? 'Edit Design' : 'Add New Design'}
         </h2>
         
-        {error && <div className="error-message" style={{ marginBottom: '1rem', textAlign:'center' }}>{error}</div>}
+        {error && <div className="error-message">{error}</div>}
 
         <form onSubmit={handleSubmit}>
-          <div className="form-group" style={{ marginBottom: '1.5rem' }}>
-            <label className="form-label">Title</label>
+          <div className="form-group">
+            <label className="form-label">Name of Design</label>
             <input
               type="text"
               className="form-input"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Temple Garland"
+              placeholder="e.g. Lavender Dream Garland"
               required
             />
           </div>
 
-          <div className="form-group" style={{ marginBottom: '1.5rem' }}>
-            <label className="form-label">Description (Optional)</label>
+          <div className="form-group">
+            <label className="form-label">Description (What makes it special?)</label>
             <textarea
               className="form-input"
               value={description}
@@ -135,49 +143,71 @@ const AddDesign = () => {
           </div>
 
           <div className="image-picker-container">
-             <label className="form-label">Images (Max 4)</label>
+             <label className="form-label" style={{ marginBottom: '1rem', display: 'block' }}>Design Gallery (Max 4)</label>
              
-             {allPreviews.length > 0 && (
-                 <div className="main-preview-container">
-                     <img src={allPreviews[mainPreviewIndex]} alt="Main Preview" className="main-preview-image" />
-                     <div className="thumbnails-container">
-                         {allPreviews.map((preview, idx) => (
-                             <img 
+             <div className="main-preview-container">
+                {allPreviews.length > 0 ? (
+                    <img 
+                        src={allPreviews[mainPreviewIndex]} 
+                        alt="Main Preview" 
+                        className="main-preview-image" 
+                        style={{ width: '100px', height: '100px', borderRadius: '12px', border: '1px solid #E0E0E0' }} 
+                    />
+                ) : (
+                    <div style={{ width: '100px', height: '100px', borderRadius: '12px', border: '1px solid #E0E0E0', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F9F9F9', color: '#D1D1D1' }}>
+                        <FiUpload size={32} />
+                    </div>
+                )}
+                
+                {allPreviews.length > 0 && (
+                    <div className="thumbnails-container" style={{ marginTop: '1rem' }}>
+                        {allPreviews.map((preview, idx) => (
+                            <img 
                                 key={idx} 
                                 src={preview} 
                                 alt={`Thumbnail ${idx+1}`} 
                                 className={`thumbnail ${idx === mainPreviewIndex ? 'active' : ''}`}
                                 onClick={() => setMainPreviewIndex(idx)}
-                             />
-                         ))}
-                     </div>
-                 </div>
-             )}
+                                style={{ 
+                                    width: '50px', 
+                                    height: '50px', 
+                                    objectFit: 'cover', 
+                                    borderRadius: '8px', 
+                                    cursor: 'pointer',
+                                    border: idx === mainPreviewIndex ? '2px solid var(--primary)' : '1px solid #E0E0E0',
+                                    opacity: idx === mainPreviewIndex ? 1 : 0.6
+                                }}
+                            />
+                        ))}
+                    </div>
+                )}
+             </div>
 
-             <div className="image-previews">
+             <div className="image-previews" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', marginTop: '1.5rem' }}>
                 {/* Existing Images */}
                 {existingImages.map((img, idx) => (
-                    <div key={`existing-${idx}`} className="preview-item">
+                    <div key={`existing-${idx}`} className="preview-item" onClick={() => setMainPreviewIndex(idx)} style={{ cursor: 'pointer' }}>
                         <img src={img} alt={`Existing ${idx}`} />
-                        <div className="remove-img-btn" onClick={() => removeImage(idx, 'existing', img)}>
-                            <FiX size={14} />
+                        <div className="remove-img-btn" onClick={(e) => removeImage(e, idx, 'existing', img)}>
+                            <FiX size={12} />
                         </div>
                     </div>
                 ))}
                 
                 {/* New Images */}
                 {newImages.map((img, idx) => (
-                    <div key={`new-${idx}`} className="preview-item">
+                    <div key={`new-${idx}`} className="preview-item" onClick={() => setMainPreviewIndex(existingImages.length + idx)} style={{ cursor: 'pointer' }}>
                         <img src={URL.createObjectURL(img)} alt={`New ${idx}`} />
-                        <div className="remove-img-btn" onClick={() => removeImage(idx, 'new')}>
-                            <FiX size={14} />
+                        <div className="remove-img-btn" onClick={(e) => removeImage(e, idx, 'new')}>
+                            <FiX size={12} />
                         </div>
                     </div>
                 ))}
 
                 {existingImages.length + newImages.length < 4 && (
-                    <label className="preview-item" style={{ border: '2px dashed var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', background: '#fdfdfd' }}>
-                        <FiUpload size={24} color="var(--text-muted)" />
+                    <label className="preview-item upload-placeholder">
+                        <FiUpload size={20} />
+                        <span style={{ fontSize: '10px' }}>Add</span>
                         <input
                             type="file"
                             multiple
@@ -190,11 +220,25 @@ const AddDesign = () => {
              </div>
           </div>
 
-          <button type="submit" className="auth-btn" style={{ width: '100%' }} disabled={loading}>
-            {loading ? 'Saving...' : (isEditing ? 'Update Design' : 'Add Design')}
+          <button type="submit" className="auth-btn" disabled={loading}>
+            {loading ? (
+                <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    <div className="spinner-small"></div> Saving...
+                </span>
+            ) : (isEditing ? 'Update Design' : 'Publish Design')}
           </button>
         </form>
       </div>
+      <style>{`
+        .spinner-small {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+      `}</style>
     </div>
   );
 };

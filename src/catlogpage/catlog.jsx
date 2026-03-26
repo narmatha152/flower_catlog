@@ -28,21 +28,25 @@ const Catalog = () => {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', height: '60vh' }}>
         <div className="spinner"></div>
+        <p style={{ color: 'var(--text-secondary)', marginTop: '1rem', fontWeight: 500 }}>Fetching beautiful designs...</p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div style={{ textAlign: 'center', padding: '2rem', color: '#ef4444' }}>
-        <p>{error}</p>
+      <div style={{ textAlign: 'center', padding: '4rem 1.5rem', maxWidth: '400px', margin: '0 auto' }}>
+        <div style={{ background: '#FFF5F5', color: '#C53030', padding: '1.5rem', borderRadius: '12px', marginBottom: '1.5rem' }}>
+            <p style={{ fontWeight: 600 }}>{error}</p>
+        </div>
         <button
           onClick={fetchDesigns}
-          style={{ marginTop: '1rem', padding: '0.5rem 1rem', background: '#e5e7eb', borderRadius: '4px', cursor: 'pointer' }}
+          className="btn-primary"
+          style={{ width: '100%' }}
         >
-          Retry
+          Try Again
         </button>
       </div>
     );
@@ -50,17 +54,21 @@ const Catalog = () => {
 
   if (designs.length === 0) {
     return (
-      <div style={{ textAlign: 'center', padding: '4rem 1rem', color: 'var(--text-muted)' }}>
-        <p>No designs available yet.</p>
+      <div style={{ textAlign: 'center', padding: '6rem 1.5rem', color: 'var(--text-secondary)' }}>
+        <div style={{ fontSize: '3rem', marginBottom: '1rem', opacity: 0.5 }}>🌸</div>
+        <h2 style={{ color: 'var(--text-primary)', marginBottom: '0.5rem' }}>Catalog Coming Soon</h2>
+        <p>We are currently updating our collection with new floral designs.</p>
       </div>
     );
   }
 
   return (
     <div className="gallery-container">
-      <div className="gallery-grid">
+      <div className="flex-row">
         {designs.map((design) => (
-          <DesignCard key={design._id || design.id} design={design} />
+          <div key={design._id || design.id} className="col-lg-2 col-md-3 col-sm-4 col-6">
+             <DesignCard design={design} />
+          </div>
         ))}
       </div>
     </div>

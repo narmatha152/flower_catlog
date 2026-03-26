@@ -20,7 +20,7 @@ const AdminLogin = () => {
 
   const navigate = useNavigate();
 
-  // ── Login ────────────────────────────────────────────
+  // Login
   const handleLogin = async (e) => {
     e.preventDefault();
     if (phone.length !== 10) {
@@ -45,7 +45,7 @@ const AdminLogin = () => {
     }
   };
 
-  // ── Forgot Password ──────────────────────────────────
+  // Forgot Password
   const handleForgotSubmit = async (e) => {
     e.preventDefault();
     setFpError('');
@@ -67,50 +67,45 @@ const AdminLogin = () => {
     setFpLoading(true);
     try {
       const data = await forgotPassword(fpPhone, newPassword, confirmPassword);
-      setFpSuccess(data?.message || 'Password updated successfully! Please login with your new password.');
+      setFpSuccess(data?.message || 'Password updated successfully!');
 
-      // After 2 seconds go back to login
       setTimeout(() => {
         setIsForgotMode(false);
         setFpPhone('');
         setNewPassword('');
         setConfirmPassword('');
         setFpSuccess('');
-      }, 2000);
+      }, 1500);
     } catch (err) {
-      setFpError(err.response?.data?.message || 'Failed to update password. Please try again.');
+      setFpError(err.response?.data?.message || 'Failed to update password.');
     } finally {
       setFpLoading(false);
     }
   };
 
-  // ── Forgot Password Screen ───────────────────────────
   if (isForgotMode) {
     return (
       <div className="login-container">
         <div className="login-card">
-          <h2 className="login-title">Reset Password</h2>
+          <h2 className="login-title">Reset Access</h2>
+          <p className="login-subtitle">Securely reset your admin password</p>
 
-          {fpError && (
-            <div className="error-message" style={{ marginBottom: '1rem', textAlign: 'center' }}>
-              {fpError}
-            </div>
-          )}
+          {fpError && <div className="error-message">{fpError}</div>}
           {fpSuccess && (
-            <div style={{ color: '#22c55e', marginBottom: '1rem', textAlign: 'center', fontWeight: 500 }}>
+            <div style={{ background: '#F0FDF4', color: '#166534', padding: '1rem', borderRadius: '8px', textAlign: 'center', marginBottom: '1.5rem', fontWeight: 600 }}>
               {fpSuccess}
             </div>
           )}
 
           <form className="login-form" onSubmit={handleForgotSubmit}>
             <div className="form-group">
-              <label className="form-label">Phone Number</label>
+              <label className="form-label">Admin Phone</label>
               <input
                 type="tel"
                 className="form-input"
                 value={fpPhone}
                 onChange={(e) => setFpPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                placeholder="Enter 10 digit number"
+                placeholder="10-digit registered number"
                 required
               />
             </div>
@@ -121,35 +116,36 @@ const AdminLogin = () => {
                 className="form-input"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="Enter new password (min 6 chars)"
+                placeholder="Minimum 6 characters"
                 required
               />
             </div>
             <div className="form-group">
-              <label className="form-label">Confirm Password</label>
+              <label className="form-label">Confirm New Password</label>
               <input
                 type="password"
                 className="form-input"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Re-enter new password"
+                placeholder="Repeat new password"
                 required
               />
             </div>
 
             <button type="submit" className="auth-btn" disabled={fpLoading}>
-              {fpLoading ? 'Updating...' : 'Reset Password'}
+              {fpLoading ? 'Processing...' : 'Reset Password'}
             </button>
             <button
               type="button"
               className="forgot-link"
+              style={{ textAlign: 'center', marginTop: '1rem' }}
               onClick={() => {
                 setIsForgotMode(false);
                 setFpError('');
                 setFpSuccess('');
               }}
             >
-              ← Back to Login
+              Back to Login
             </button>
           </form>
         </div>
@@ -157,17 +153,13 @@ const AdminLogin = () => {
     );
   }
 
-  // ── Login Screen ─────────────────────────────────────
   return (
     <div className="login-container">
       <div className="login-card">
-        <h2 className="login-title">Admin Login</h2>
+        <h2 className="login-title">Admin Portal</h2>
+        <p className="login-subtitle">Sign in to manage your flower catalog</p>
 
-        {error && (
-          <div className="error-message" style={{ marginBottom: '1rem', textAlign: 'center' }}>
-            {error}
-          </div>
-        )}
+        {error && <div className="error-message">{error}</div>}
 
         <form className="login-form" onSubmit={handleLogin}>
           <div className="form-group">
@@ -177,32 +169,33 @@ const AdminLogin = () => {
               className="form-input"
               value={phone}
               onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-              placeholder="Enter 10 digit number"
+              placeholder="e.g. 9876543210"
               required
             />
           </div>
           <div className="form-group">
-            <label className="form-label">Password</label>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <label className="form-label">Password</label>
+                <button
+                    type="button"
+                    className="forgot-link"
+                    onClick={() => { setIsForgotMode(true); setError(''); }}
+                >
+                    Forgot?
+                </button>
+            </div>
             <input
               type="password"
               className="form-input"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter password"
+              placeholder="Enter your secure password"
               required
             />
           </div>
 
           <button type="submit" className="auth-btn" disabled={loading}>
-            {loading ? 'Logging in...' : 'Login'}
-          </button>
-
-          <button
-            type="button"
-            className="forgot-link"
-            onClick={() => { setIsForgotMode(true); setError(''); }}
-          >
-            Forgot password?
+            {loading ? 'Authenticating...' : 'Sign In Now'}
           </button>
         </form>
       </div>
